@@ -18,11 +18,30 @@ class TelegramClient:
         self.chat_id = chat_id
         self.timeout = timeout
         self.base_url = f"https://api.telegram.org/bot{bot_token}"
+        self.session = requests.Session()
 
-    def _post(self, method: str, payload: dict, max_retries: int = 3) -> dict:
+    def _post(self, method: str, payload: dict, max_retries: int = 5) -> dict:
         url = f"{self.base_url}/{method}"
+        last_exc: Exception | None = None
         for attempt in range(1, max_retries + 1):
-            resp = requests.post(url, json=payload, timeout=self.timeout)
+            try:
+                resp = self.session.post(url, json=payload, timeout=self.timeout)
+            except requests.RequestException as exc:
+                last_exc = exc
+                if attempt < max_retries:
+                    delay = min(2**attempt, 16)
+                    logger.warning(
+                        "Telegram connection error on %s (%s); retrying in %ds (attempt %d/%d)",
+                        method,
+                        exc,
+                        delay,
+                        attempt,
+                        max_retries,
+                    )
+                    time.sleep(delay)
+                    continue
+                raise
+
             if resp.status_code == 429:
                 retry_after = 5
                 try:
@@ -33,6 +52,19 @@ class TelegramClient:
                 time.sleep(retry_after + 1)
                 continue
 
+            if resp.status_code in {500, 502, 503, 504} and attempt < max_retries:
+                delay = min(2**attempt, 16)
+                logger.warning(
+                    "Telegram returned HTTP %d on %s; retrying in %ds (attempt %d/%d)",
+                    resp.status_code,
+                    method,
+                    delay,
+                    attempt,
+                    max_retries,
+                )
+                time.sleep(delay)
+                continue
+
             data = resp.json()
             if not resp.ok or not data.get("ok"):
                 raise RuntimeError(
@@ -40,7 +72,7 @@ class TelegramClient:
                 )
             return data
 
-        raise RuntimeError(f"Telegram API {method} failed after {max_retries} retries.")
+        raise RuntimeError(f"Telegram API {method} failed after {max_retries} retries: {last_exc}")
 
     def send_html_message(self, text: str) -> dict:
         """Send an HTML-formatted message to the Telegram chat."""

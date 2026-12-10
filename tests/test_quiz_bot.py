@@ -210,7 +210,7 @@ def test_telegram_client_send_quiz_poll_payload_and_retry():
     )
 
     with (
-        patch("src.telegram_client.requests.post", side_effect=[rate_limited, success]) as post_mock,
+        patch.object(client.session, "post", side_effect=[rate_limited, success]) as post_mock,
         patch("src.telegram_client.time.sleep"),
     ):
         result = client.send_quiz_poll(quiz=quiz, number=1, is_anonymous=True)
@@ -338,7 +338,7 @@ def test_send_daily_header_includes_geodemia_links():
     success.json.return_value = {"ok": True, "result": {"message_id": 1}}
     client = TelegramClient(bot_token="123:ABC", chat_id="@my_channel")
 
-    with patch("src.telegram_client.requests.post", return_value=success) as post_mock:
+    with patch.object(client.session, "post", return_value=success) as post_mock:
         client.send_daily_header(total_questions=50, today=date(2026, 12, 10))
 
     sent_text = post_mock.call_args.kwargs["json"]["text"]
@@ -448,3 +448,24 @@ def test_handle_category_click_returns_matching_jobs():
     assert post_mock.call_args_list[0].args[0] == "answerCallbackQuery"
     assert post_mock.call_args_list[1].args[0] == "sendMessage"
     assert "GIS Analyst at NRSC" in post_mock.call_args_list[1].args[1]["text"]
+
+
+def test_telegram_client_retries_on_connection_reset():
+    import requests as req
+
+    success = MagicMock(status_code=200, ok=True)
+    success.json.return_value = {"ok": True, "result": {"message_id": 42}}
+    client = TelegramClient(bot_token="123:ABC", chat_id="@my_channel")
+
+    with (
+        patch.object(
+            client.session,
+            "post",
+            side_effect=[req.ConnectionError("Connection reset by peer"), success],
+        ) as post_mock,
+        patch("src.telegram_client.time.sleep"),
+    ):
+        res = client.send_html_message("Hello")
+
+    assert res["ok"] is True
+    assert post_mock.call_count == 2

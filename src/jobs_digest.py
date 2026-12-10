@@ -34,7 +34,7 @@ def _build_jobs_prompt(items: list[NewsItem], timestamp_str: str) -> str:
     return f"""Current time: {timestamp_str} (IST).
 You are curating **Geodemia Jobs**, an All-India job & recruitment Telegram group covering EVERY Government and Private field.
 
-Review the latest feed entries below and extract up to 18 genuine **All-India job/recruitment openings** balanced across BOTH **Govt** and **Private** sectors and across multiple fields & qualification levels:
+Review the latest feed entries below and extract ALL genuine **All-India job/recruitment openings** (up to 100 in Govt and up to 100 in Private) balanced across BOTH **Govt** and **Private** sectors and across multiple fields & qualification levels:
 - **Govt sub-categories:** GIS & Geospatial (ISRO/NRSC/Survey/State GIS), SSC, UPSC, Civil Services & State Admin, Banking & Insurance, Railway (RRB), Defence & Police, PSU & Engineering, Science & Atomic Energy (BARC/CSIR/DRDO), Energy & Mining (Coal India/PGCIL), Teaching & Research (CTET/KVS/NET/JRF), State PSC, Medical & Nursing, Judiciary & Law, Agriculture & Forestry, India Post (GDS), Apprenticeships (ITI/NAPS), Accounts & Audit (CAG/SEBI/EPFO), Urban Planning & Environment, Clerical & Stenographer, Sports Quota & Cultural, Library & Archives, Social Work & Rural Development, General Degree (Any Graduate), 10th/12th/ITI/Diploma.
 - **Private sub-categories:** GIS & Geospatial, Subject-Specific (Geography, Environmental Science, Geology, Law, Commerce, Science), IT & Software, Data Science & AI, Cybersecurity & Cloud, Product & UI/UX Design, Engineering & Core (Civil/Mech/Elec), Architecture & Interior, Finance & Accounting, Banking & FinTech, Management & HR, Sales & Marketing, Healthcare & Pharma, EdTech & Teaching, Media & Content, Manufacturing & Supply Chain, Logistics & Aviation, Hospitality & Retail, Legal & Compliance, NGO & Policy Research, Remote / WFH, General Degree / Freshers & Internships.
 
@@ -61,40 +61,63 @@ def generate_jobs_digest(
     config: Config,
     items: list[NewsItem],
     now_ist: datetime | None = None,
+    max_per_category: int = 100,
 ) -> list[JobPosting]:
-    """Extract and structure category-wise Govt & Private job postings."""
+    """Extract and structure category-wise Govt & Private job postings (up to 100 each)."""
     if not items:
         return []
 
     ts = (now_ist or datetime.now(IST)).strftime("%d %b %Y, %I:%M %p")
-    prompt = _build_jobs_prompt(items=items, timestamp_str=ts)
-    raw_text = _call_ai(config, prompt, temperature=0.2)
-    raw_items = _extract_json_array(raw_text)
-
     postings: list[JobPosting] = []
-    for entry in raw_items:
-        if not isinstance(entry, dict):
-            continue
-        title = str(entry.get("title", "")).strip()
-        if not title:
-            continue
-        details = [
-            str(d).strip()
-            for d in (entry.get("details") or [])
-            if str(d).strip()
-        ][:3]
-        cat = str(entry.get("category", "Govt")).strip() or "Govt"
-        subcat = str(entry.get("subcategory", "General")).strip() or "General"
-        postings.append(
-            JobPosting(
-                category=cat,
-                subcategory=subcat,
-                title=title,
-                organization=str(entry.get("organization", "")).strip(),
-                details=details,
-                apply_link=str(entry.get("apply_link", "")).strip(),
+    seen_titles: set[str] = set()
+    govt_count = 0
+    private_count = 0
+
+    for start in range(0, len(items), 50):
+        chunk = items[start : start + 50]
+        prompt = _build_jobs_prompt(items=chunk, timestamp_str=ts)
+        raw_text = _call_ai(config, prompt, temperature=0.2)
+        raw_items = _extract_json_array(raw_text)
+
+        for entry in raw_items:
+            if not isinstance(entry, dict):
+                continue
+            title = str(entry.get("title", "")).strip()
+            if not title:
+                continue
+            norm = title.lower()
+            if norm in seen_titles:
+                continue
+
+            cat = str(entry.get("category", "Govt")).strip() or "Govt"
+            is_govt = cat.lower().startswith("gov")
+            if is_govt and govt_count >= max_per_category:
+                continue
+            if not is_govt and private_count >= max_per_category:
+                continue
+
+            seen_titles.add(norm)
+            if is_govt:
+                govt_count += 1
+            else:
+                private_count += 1
+
+            details = [
+                str(d).strip()
+                for d in (entry.get("details") or [])
+                if str(d).strip()
+            ][:3]
+            subcat = str(entry.get("subcategory", "General")).strip() or "General"
+            postings.append(
+                JobPosting(
+                    category=cat,
+                    subcategory=subcat,
+                    title=title,
+                    organization=str(entry.get("organization", "")).strip(),
+                    details=details,
+                    apply_link=str(entry.get("apply_link", "")).strip(),
+                )
             )
-        )
     return postings
 
 

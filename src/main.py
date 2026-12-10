@@ -90,7 +90,7 @@ def run_jobs_mode() -> int:
     logger.info("Fetching job alerts from %d feeds...", len(config.job_feeds))
     recent = fetch_recent_headlines(
         config.job_feeds,
-        max_per_feed=10,
+        max_per_feed=25,
         max_age_minutes=config.max_jobs_age_minutes,
     )
     unseen = [item for item in recent if not store.is_seen(item)]

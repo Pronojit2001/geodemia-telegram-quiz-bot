@@ -5,6 +5,7 @@ import logging
 import sys
 
 from src.config import load_config
+from src.jobs_bot import run_jobs_bot_listener
 from src.jobs_digest import format_jobs_messages, generate_jobs_digest
 from src.news_digest import format_digest_messages, generate_exam_news_digest
 from src.news_fetcher import SeenNewsStore, fetch_recent_headlines
@@ -124,9 +125,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Telegram GK & Current Affairs Bot")
     parser.add_argument(
         "--mode",
-        choices=["gk", "news", "jobs", "welcome"],
+        choices=["gk", "news", "jobs", "jobs_bot", "welcome"],
         default="gk",
-        help="gk: 50+ GK polls; news: hourly news; jobs: Govt & Private job alerts; welcome: DM new joiners",
+        help="gk: 50+ GK polls; news: hourly news; jobs: 2h job alerts; jobs_bot: interactive category buttons; welcome: DM new joiners",
     )
     args = parser.parse_args()
 
@@ -134,6 +135,9 @@ def main() -> int:
         return run_news_mode()
     if args.mode == "jobs":
         return run_jobs_mode()
+    if args.mode == "jobs_bot":
+        run_jobs_bot_listener(load_config())
+        return 0
     if args.mode == "welcome":
         config = load_config()
         run_welcome_listener(config.telegram_bot_token, config.telegram_chat_id)

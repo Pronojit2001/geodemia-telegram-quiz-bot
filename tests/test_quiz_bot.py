@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.config import Config
+from src.jobs_bot import build_category_keyboard, handle_category_click
 from src.jobs_digest import (
     build_jobs_category_index_message,
     format_jobs_messages,
@@ -427,3 +428,23 @@ def test_jobs_category_index_and_hashtags():
     assert "#GIS" in index_msg
     assert "#General_Degree" in index_msg
     assert "https://exams.geodemia.com" in index_msg
+
+
+def test_handle_category_click_returns_matching_jobs():
+    kb = build_category_keyboard()
+    assert any(btn["callback_data"] == "cat:GIS & Geospatial" for row in kb["inline_keyboard"] for btn in row)
+
+    client = TelegramClient(bot_token="123:ABC", chat_id="-1005987002201")
+    cb = {"id": "cb1", "data": "cat:GIS & Geospatial", "message": {"chat": {"id": -1005987002201}}}
+
+    with (
+        patch("src.jobs_bot.find_jobs_for_topic", return_value=["<b>GIS Analyst at NRSC</b>"]),
+        patch.object(client, "_post", return_value={"ok": True}) as post_mock,
+    ):
+        handled = handle_category_click(client, _sample_config(), cb)
+
+    assert handled is True
+    assert post_mock.call_count == 2
+    assert post_mock.call_args_list[0].args[0] == "answerCallbackQuery"
+    assert post_mock.call_args_list[1].args[0] == "sendMessage"
+    assert "GIS Analyst at NRSC" in post_mock.call_args_list[1].args[1]["text"]

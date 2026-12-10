@@ -214,8 +214,9 @@ def _call_gemini(
         },
     }
     models_to_try = [model]
-    if model != "gemini-flash-latest":
-        models_to_try.append("gemini-flash-latest")
+    for fallback in ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"):
+        if fallback not in models_to_try:
+            models_to_try.append(fallback)
 
     last_exc: Exception | None = None
     for idx, m in enumerate(models_to_try):

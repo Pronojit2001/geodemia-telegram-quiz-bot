@@ -5,6 +5,7 @@ import logging
 import sys
 
 from src.config import load_config
+from src.jobs_digest import format_jobs_messages, generate_jobs_digest
 from src.news_digest import format_digest_messages, generate_exam_news_digest
 from src.news_fetcher import SeenNewsStore, fetch_recent_headlines
 from src.quiz_generator import generate_daily_quizzes
@@ -81,6 +82,40 @@ def run_news_mode() -> int:
     return 0
 
 
+def run_jobs_mode() -> int:
+    logger = logging.getLogger(__name__)
+    config = load_config()
+    store = SeenNewsStore(config.jobs_state_path)
+
+    logger.info("Fetching job alerts from %d feeds...", len(config.job_feeds))
+    recent = fetch_recent_headlines(
+        config.job_feeds,
+        max_per_feed=10,
+        max_age_minutes=config.max_jobs_age_minutes,
+    )
+    unseen = [item for item in recent if not store.is_seen(item)]
+    logger.info("Found %d recent job items (%d unseen).", len(recent), len(unseen))
+
+    if not unseen:
+        logger.info("No unseen job alerts this cycle.")
+        return 0
+
+    postings = generate_jobs_digest(config=config, items=unseen)
+    messages = format_jobs_messages(postings)
+    publish_news_digest(
+        messages=messages,
+        bot_token=config.telegram_bot_token,
+        chat_id=config.jobs_chat_id,
+        dry_run=config.dry_run,
+    )
+
+    if not config.dry_run:
+        store.mark_seen(unseen)
+        store.save()
+    logger.info("Jobs run complete (%d job alerts posted).", len(postings))
+    return 0
+
+
 def main() -> int:
     logging.basicConfig(
         level=logging.INFO,
@@ -89,14 +124,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Telegram GK & Current Affairs Bot")
     parser.add_argument(
         "--mode",
-        choices=["gk", "news", "welcome"],
+        choices=["gk", "news", "jobs", "welcome"],
         default="gk",
-        help="gk: post 50+ GK polls; news: post hourly news digest; welcome: DM new joiners privately",
+        help="gk: 50+ GK polls; news: hourly news; jobs: Govt & Private job alerts; welcome: DM new joiners",
     )
     args = parser.parse_args()
 
     if args.mode == "news":
         return run_news_mode()
+    if args.mode == "jobs":
+        return run_jobs_mode()
     if args.mode == "welcome":
         config = load_config()
         run_welcome_listener(config.telegram_bot_token, config.telegram_chat_id)

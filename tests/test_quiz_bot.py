@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.config import Config
+from src.jobs_digest import format_jobs_messages, generate_jobs_digest
 from src.news_digest import ExamNewsBrief, format_digest_messages, generate_exam_news_digest
 from src.news_fetcher import NewsItem, SeenNewsStore, fetch_recent_headlines
 from src.quiz_generator import (
@@ -363,3 +364,42 @@ def test_handle_join_request_approves_and_dms_new_user_privately():
         "approveChatJoinRequest",
         {"chat_id": "-1005733525899", "user_id": 998877},
     )
+
+
+def test_generate_and_format_jobs_digest():
+    jobs_json = [
+        {
+            "category": "Govt",
+            "title": "SSC CGL 2026 Recruitment",
+            "organization": "Staff Selection Commission",
+            "details": ["Graduate qualification", "Apply online before deadline"],
+            "apply_link": "https://ssc.gov.in/",
+        },
+        {
+            "category": "Private",
+            "title": "Junior Python Developer",
+            "organization": "TechCorp India",
+            "details": ["0-2 years experience", "Remote / Bengaluru"],
+            "apply_link": "https://example.com/jobs/python",
+        },
+    ]
+    mock_resp = MagicMock()
+    mock_resp.raise_for_status.return_value = None
+    mock_resp.json.return_value = {
+        "candidates": [{"content": {"parts": [{"text": json.dumps(jobs_json)}]}}]
+    }
+
+    with patch("src.quiz_generator.requests.post", return_value=mock_resp):
+        postings = generate_jobs_digest(
+            config=_sample_config(),
+            items=[NewsItem("SSC CGL 2026", "Notification out", "FreeJobAlert", "https://ssc.gov.in/")],
+            now_ist=datetime(2026, 12, 10, 16, 0, tzinfo=timezone.utc),
+        )
+
+    assert len(postings) == 2
+    messages = format_jobs_messages(postings)
+    assert len(messages) == 1
+    assert "Geodemia Jobs" in messages[0]
+    assert "SSC CGL 2026 Recruitment" in messages[0]
+    assert "Junior Python Developer" in messages[0]
+    assert "https://t.me/geodemia2024" in messages[0]

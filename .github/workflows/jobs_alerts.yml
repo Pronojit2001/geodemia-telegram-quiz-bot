@@ -1,0 +1,41 @@
+name: Geodemia Jobs Alerts (Every 2 Hours, 24/7)
+
+on:
+  schedule:
+    # Runs every 2 hours
+    - cron: "37 */2 * * *"
+  workflow_dispatch:
+
+jobs:
+  post-jobs-alerts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore seen-jobs cache
+        uses: actions/cache@v4
+        with:
+          path: data/seen_jobs.json
+          key: seen-jobs-${{ github.run_id }}
+          restore-keys: |
+            seen-jobs-
+
+      - name: Run Govt & Private job alerts publisher
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_JOBS_CHAT_ID: ${{ secrets.TELEGRAM_JOBS_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_JOBS_AGE_MINUTES: "240"
+        run: python -m src.main --mode jobs

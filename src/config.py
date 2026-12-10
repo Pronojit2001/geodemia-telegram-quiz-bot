@@ -16,6 +16,13 @@ DEFAULT_RSS_FEEDS = [
     "https://www.thehindu.com/sport/feeder/default.rss",
 ]
 
+DEFAULT_JOB_FEEDS = [
+    "https://www.freejobalert.com/feed/",
+    "https://www.sarkariresult.com/rss/",
+    "https://news.google.com/rss/search?q=SSC+OR+UPSC+OR+IBPS+OR+Railway+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=India+hiring+software+OR+fresher+OR+developer+jobs&hl=en-IN&gl=IN&ceid=IN:en",
+]
+
 
 def _parse_bool(value: str | None, default: bool = False) -> bool:
     if value is None:
@@ -39,6 +46,10 @@ class Config:
     news_state_path: str
     max_news_age_minutes: int
     poll_delay_seconds: float
+    jobs_chat_id: str = ""
+    jobs_state_path: str = "data/seen_jobs.json"
+    max_jobs_age_minutes: int = 240
+    job_feeds: tuple[str, ...] = tuple(DEFAULT_JOB_FEEDS)
 
     @property
     def total_quiz_count(self) -> int:
@@ -99,4 +110,8 @@ def load_config() -> Config:
         news_state_path=os.getenv("NEWS_STATE_PATH", "data/seen_news.json").strip(),
         max_news_age_minutes=int(os.getenv("MAX_NEWS_AGE_MINUTES", "90")),
         poll_delay_seconds=float(os.getenv("POLL_DELAY_SECONDS", "3.2")),
+        jobs_chat_id=os.getenv("TELEGRAM_JOBS_CHAT_ID", "").strip() or telegram_chat_id,
+        jobs_state_path=os.getenv("JOBS_STATE_PATH", "data/seen_jobs.json").strip(),
+        max_jobs_age_minutes=int(os.getenv("MAX_JOBS_AGE_MINUTES", "240")),
+        job_feeds=tuple(DEFAULT_JOB_FEEDS),
     )

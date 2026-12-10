@@ -34,14 +34,14 @@ def _build_jobs_prompt(items: list[NewsItem], timestamp_str: str) -> str:
     return f"""Current time: {timestamp_str} (IST).
 You are curating **Geodemia Jobs**, an All-India job & recruitment Telegram group covering EVERY Government and Private field.
 
-Review the latest feed entries below and extract up to 12 genuine **All-India job/recruitment openings** balanced across BOTH **Govt** and **Private** sectors and across multiple sub-categories:
-- **Govt sub-categories:** SSC, UPSC, Banking & Insurance, Railway (RRB), Defence & Police, PSU & Engineering, Teaching, State PSC, Medical & Healthcare.
-- **Private sub-categories:** IT & Software, Engineering & Core, Finance & Management, Sales & Marketing, Healthcare & Pharma, Freshers & Internships.
+Review the latest feed entries below and extract up to 14 genuine **All-India job/recruitment openings** balanced across BOTH **Govt** and **Private** sectors and across multiple fields & qualification levels:
+- **Govt sub-categories:** GIS & Geospatial (ISRO/NRSC/Survey/State GIS), SSC, UPSC, Banking & Insurance, Railway (RRB), Defence & Police, PSU & Engineering, Teaching & Research (JRF/NET), State PSC, Medical, General Degree / 10th-12th / ITI-Diploma.
+- **Private sub-categories:** GIS & Geospatial, Subject-Specific (Geography, Environmental Science, Geology, Law, Commerce, Science), IT & Software, Engineering & Core, Finance & Management, Sales & Marketing, Healthcare & Pharma, General Degree / Freshers & Internships.
 
 Link & accuracy rules:
 - If the hiring organization is a well-known official body or company whose official careers/recruitment portal URL you know with 100% certainty (e.g. `https://ssc.gov.in`, `https://upsc.gov.in`, `https://ibps.in`, `https://sbi.co.in/web/careers`, `https://www.isro.gov.in/Careers.html`, `https://drdo.gov.in`), use that **official portal URL** in `apply_link`.
 - Otherwise, use the exact `Link` URL from the feed item above. NEVER invent or guess a URL.
-- Use ONLY facts from the feed item (never invent fake salaries, vacancy counts, or dates).
+- Always mention the **Qualification / Degree required** (e.g. GIS/Geospatial, Subject-Specific degree, Any Graduate / BA-BSc-BCom, 10th/12th/Diploma/ITI) if present in the feed, and use ONLY facts from the feed item (never invent fake salaries, vacancy counts, or dates).
 
 Feed Entries:
 {feed_text}
@@ -49,7 +49,7 @@ Feed Entries:
 Return ONLY a valid JSON array (return [] if no genuine job openings):
 Each object must have:
 - "category": "Govt" or "Private"
-- "subcategory": specific field (e.g. "Banking", "SSC", "Railway", "Defence", "PSU", "State PSC", "IT & Software", "Engineering", "Finance", "Freshers")
+- "subcategory": specific field (e.g. "GIS & Geospatial", "Banking", "SSC", "Railway", "Defence", "PSU", "Subject-Specific", "General Degree", "10th/12th/Diploma", "IT & Software", "Engineering", "Finance", "Freshers")
 - "title": concise role / recruitment title (max 110 chars)
 - "organization": hiring department or company name (max 80 chars)
 - "details": array of 2 to 3 concise bullet points (qualification/eligibility, vacancies, last date, or location if mentioned)

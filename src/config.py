@@ -23,6 +23,8 @@ DEFAULT_JOB_FEEDS = [
     "https://news.google.com/rss/search?q=State+PSC+OR+Teaching+OR+Police+OR+Medical+govt+jobs+India+2026&hl=en-IN&gl=IN&ceid=IN:en",
     "https://news.google.com/rss/search?q=India+hiring+software+OR+IT+OR+fresher+OR+engineering+jobs+careers&hl=en-IN&gl=IN&ceid=IN:en",
     "https://news.google.com/rss/search?q=India+hiring+finance+OR+marketing+OR+healthcare+OR+operations+jobs&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=GIS+OR+%22Geographic+Information+System%22+OR+Geospatial+OR+%22Remote+Sensing%22+jobs+India&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=India+jobs+graduate+OR+12th+pass+OR+diploma+OR+research+fellow+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
 ]
 
 

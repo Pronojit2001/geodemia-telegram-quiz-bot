@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import html
 import logging
+import re
 
 from src.config import Config
 from src.news_fetcher import NewsItem
@@ -121,8 +122,112 @@ def generate_jobs_digest(
     return postings
 
 
+SUBCATEGORY_HASHTAGS = {
+    "gis & geospatial": "#GIS",
+    "gis": "#GIS",
+    "ssc": "#SSC",
+    "upsc": "#UPSC",
+    "civil services & state admin": "#Civil_Services",
+    "banking & insurance": "#Banking",
+    "banking": "#Banking",
+    "banking & fintech": "#FinTech_Banking",
+    "railway (rrb)": "#Railway",
+    "railway": "#Railway",
+    "defence & police": "#Defence_Police",
+    "defence": "#Defence_Police",
+    "psu & engineering": "#PSU",
+    "psu": "#PSU",
+    "science & atomic energy": "#Science_Atomic",
+    "energy & mining": "#Energy_Mining",
+    "teaching & research": "#Teaching_Research",
+    "state psc": "#State_PSC",
+    "medical & nursing": "#Medical_Nursing",
+    "medical": "#Medical_Nursing",
+    "judiciary & law": "#Law_Judiciary",
+    "agriculture & forestry": "#Agriculture_Forestry",
+    "india post (gds)": "#India_Post",
+    "apprenticeships": "#Apprenticeship",
+    "accounts & audit": "#Accounts_Audit",
+    "urban planning & environment": "#Urban_Environment",
+    "clerical & stenographer": "#Clerical_Steno",
+    "sports quota & cultural": "#Sports_Quota",
+    "library & archives": "#Library_Archives",
+    "social work & rural development": "#Rural_Development",
+    "general degree": "#General_Degree",
+    "10th/12th/iti/diploma": "#10th_12th_Diploma",
+    "subject-specific": "#Subject_Specific",
+    "it & software": "#IT_Software",
+    "data science & ai": "#Data_AI",
+    "cybersecurity & cloud": "#Cyber_Cloud",
+    "product & ui/ux design": "#Product_UIUX",
+    "engineering & core": "#Core_Engineering",
+    "architecture & interior": "#Architecture",
+    "finance & accounting": "#Finance_Accounting",
+    "management & hr": "#Management_HR",
+    "sales & marketing": "#Sales_Marketing",
+    "healthcare & pharma": "#Healthcare_Pharma",
+    "edtech & teaching": "#EdTech_Teaching",
+    "media & content": "#Media_Content",
+    "manufacturing & supply chain": "#Manufacturing_SupplyChain",
+    "logistics & aviation": "#Logistics_Aviation",
+    "hospitality & retail": "#Hospitality_Retail",
+    "legal & compliance": "#Legal_Compliance",
+    "ngo & policy research": "#NGO_Policy",
+    "remote / wfh": "#Remote_WFH",
+    "general degree / freshers & internships": "#Freshers_Internships",
+    "freshers": "#Freshers_Internships",
+}
+
+
+def to_hashtag(label: str) -> str:
+    """Convert a category/subcategory name into a valid clickable Telegram hashtag."""
+    key = " ".join(label.lower().split()).strip()
+    if key in SUBCATEGORY_HASHTAGS:
+        return SUBCATEGORY_HASHTAGS[key]
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", label.strip()).strip("_")
+    return f"#{slug}" if slug else "#Jobs"
+
+
+def build_jobs_category_index_message() -> str:
+    """Build the pinned clickable #hashtag Category Index message for Geodemia Jobs."""
+    return (
+        "<b>📌 Geodemia Jobs — Click Any Category to View All Openings!</b>\n"
+        "<i>Tap any blue #hashtag below to filter all matching Govt &amp; Private jobs in this group:</i>\n\n"
+        "<b>🏛️ GOVERNMENT JOBS (#Govt)</b>\n"
+        "• 🗺️ GIS &amp; Geospatial (ISRO/NRSC/State GIS): #GIS\n"
+        "• 📋 SSC: #SSC | 🎖️ UPSC: #UPSC | 🏛️ Civil Services: #Civil_Services\n"
+        "• 🏦 Banking &amp; Insurance: #Banking | 🚆 Railway (RRB): #Railway\n"
+        "• 🛡️ Defence &amp; Police: #Defence_Police | ⚙️ PSU &amp; Engg: #PSU\n"
+        "• 🔬 Science &amp; Atomic (BARC/CSIR): #Science_Atomic | ⚡ Energy &amp; Mining: #Energy_Mining\n"
+        "• 👩‍🏫 Teaching &amp; Research (NET/JRF): #Teaching_Research | 🏢 State PSC: #State_PSC\n"
+        "• 🩺 Medical &amp; Nursing: #Medical_Nursing | ⚖️ Judiciary &amp; Law: #Law_Judiciary\n"
+        "• 🌾 Agriculture &amp; Forestry: #Agriculture_Forestry | 📮 India Post: #India_Post\n"
+        "• 🔧 Apprenticeships (ITI): #Apprenticeship | 💰 Accounts &amp; Audit: #Accounts_Audit\n"
+        "• 🌿 Urban Planning &amp; Env: #Urban_Environment | ⌨️ Clerical &amp; Steno: #Clerical_Steno\n"
+        "• 🏅 Sports Quota: #Sports_Quota | 📚 Library &amp; Archives: #Library_Archives\n"
+        "• 🤝 Rural Dev: #Rural_Development | 🎓 Any Graduate: #General_Degree\n"
+        "• 📜 10th / 12th / ITI / Diploma: #10th_12th_Diploma\n\n"
+        "<b>💻 PRIVATE &amp; CORPORATE JOBS (#Private)</b>\n"
+        "• 🗺️ GIS &amp; Geospatial: #GIS | 📖 Subject-Specific: #Subject_Specific\n"
+        "• 💻 IT &amp; Software: #IT_Software | 🤖 Data Science &amp; AI: #Data_AI\n"
+        "• 🔐 Cybersecurity &amp; Cloud: #Cyber_Cloud | 🎨 Product &amp; UI/UX: #Product_UIUX\n"
+        "• 🏗️ Core Engineering: #Core_Engineering | 📐 Architecture: #Architecture\n"
+        "• 📊 Finance &amp; Accounting: #Finance_Accounting | 💳 FinTech: #FinTech_Banking\n"
+        "• 👔 Management &amp; HR: #Management_HR | 📣 Sales &amp; Marketing: #Sales_Marketing\n"
+        "• 💊 Healthcare &amp; Pharma: #Healthcare_Pharma | 🎓 EdTech: #EdTech_Teaching\n"
+        "• ✍️ Media &amp; Content: #Media_Content | 🏭 Manufacturing: #Manufacturing_SupplyChain\n"
+        "• ✈️ Logistics &amp; Aviation: #Logistics_Aviation | 🏨 Hospitality &amp; Retail: #Hospitality_Retail\n"
+        "• ⚖️ Legal &amp; Compliance: #Legal_Compliance | 🌍 NGO &amp; Policy: #NGO_Policy\n"
+        "• 🏠 Remote / WFH: #Remote_WFH | 🌱 Freshers &amp; Internships: #Freshers_Internships\n\n"
+        "📝 <b>Govt Exam Mock Tests:</b> https://exams.geodemia.com\n"
+        "📖 <b>Books:</b> https://books.geodemia.com | 📢 <b>Channel:</b> https://t.me/geodemia2024"
+    )
+
+
 def _format_job_block(idx: int, job: JobPosting) -> str:
     icon = "🏛️" if job.category.lower().startswith("gov") else "💻"
+    cat_tag = "#Govt" if job.category.lower().startswith("gov") else "#Private"
+    sub_tag = to_hashtag(job.subcategory)
     lines = [
         f"<b>{idx}. {icon} [{html.escape(job.category)} • {html.escape(job.subcategory)}] "
         f"{html.escape(job.title)}</b>"
@@ -133,6 +238,7 @@ def _format_job_block(idx: int, job: JobPosting) -> str:
         lines.append(f"• {html.escape(detail)}")
     if job.apply_link:
         lines.append(f"🔗 <a href=\"{html.escape(job.apply_link)}\">Official Portal / Apply</a>")
+    lines.append(f"🏷️ {cat_tag} {sub_tag}")
     return "\n".join(lines)
 
 

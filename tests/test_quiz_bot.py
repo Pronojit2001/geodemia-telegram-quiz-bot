@@ -6,7 +6,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.config import Config
-from src.jobs_digest import format_jobs_messages, generate_jobs_digest
+from src.jobs_digest import (
+    build_jobs_category_index_message,
+    format_jobs_messages,
+    generate_jobs_digest,
+    to_hashtag,
+)
 from src.news_digest import ExamNewsBrief, format_digest_messages, generate_exam_news_digest
 from src.news_fetcher import NewsItem, SeenNewsStore, fetch_recent_headlines
 from src.quiz_generator import (
@@ -408,3 +413,17 @@ def test_generate_and_format_jobs_digest():
     assert "Junior Python Developer" in messages[0]
     assert "https://exams.geodemia.com" in messages[0]
     assert "https://t.me/geodemia2024" in messages[0]
+    assert "#Govt" in messages[0]
+    assert "#SSC" in messages[0]
+    assert "#Private" in messages[0]
+    assert "#IT_Software" in messages[0]
+
+
+def test_jobs_category_index_and_hashtags():
+    assert to_hashtag("GIS & Geospatial") == "#GIS"
+    assert to_hashtag("IT & Software") == "#IT_Software"
+    index_msg = build_jobs_category_index_message()
+    assert len(index_msg) <= 4096
+    assert "#GIS" in index_msg
+    assert "#General_Degree" in index_msg
+    assert "https://exams.geodemia.com" in index_msg

@@ -54,6 +54,17 @@ class TelegramClient:
             },
         )
 
+    def pin_message(self, message_id: int, disable_notification: bool = True) -> dict:
+        """Pin a message in the Telegram chat."""
+        return self._post(
+            "pinChatMessage",
+            {
+                "chat_id": self.chat_id,
+                "message_id": message_id,
+                "disable_notification": disable_notification,
+            },
+        )
+
     def send_daily_header(self, total_questions: int, today: date | None = None) -> dict:
         """Send a daily header message before the quiz polls."""
         today_str = (today or date.today()).strftime("%d %B %Y")

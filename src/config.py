@@ -18,9 +18,11 @@ DEFAULT_RSS_FEEDS = [
 
 DEFAULT_JOB_FEEDS = [
     "https://www.freejobalert.com/feed/",
-    "https://www.sarkariresult.com/rss/",
-    "https://news.google.com/rss/search?q=SSC+OR+UPSC+OR+IBPS+OR+Railway+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
-    "https://news.google.com/rss/search?q=India+hiring+software+OR+fresher+OR+developer+jobs&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=SSC+OR+UPSC+OR+IBPS+OR+SBI+OR+RBI+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=Railway+RRB+OR+Defence+OR+PSU+OR+ISRO+OR+DRDO+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=State+PSC+OR+Teaching+OR+Police+OR+Medical+govt+jobs+India+2026&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=India+hiring+software+OR+IT+OR+fresher+OR+engineering+jobs+careers&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=India+hiring+finance+OR+marketing+OR+healthcare+OR+operations+jobs&hl=en-IN&gl=IN&ceid=IN:en",
 ]
 
 

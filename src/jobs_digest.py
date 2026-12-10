@@ -1,4 +1,4 @@
-"""Generate formatted Govt & Private job alerts for Geodemia Jobs."""
+"""Generate category-wise All-India Govt & Private job alerts for Geodemia Jobs."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -17,6 +17,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 @dataclass(frozen=True)
 class JobPosting:
     category: str  # "Govt" or "Private"
+    subcategory: str  # e.g. "Banking", "SSC", "IT & Software", "Freshers"
     title: str
     organization: str
     details: list[str]
@@ -28,14 +29,19 @@ def _build_jobs_prompt(items: list[NewsItem], timestamp_str: str) -> str:
         f"- [{item.source}] {item.title}"
         + (f" — {item.summary}" if item.summary else "")
         + (f" | Link: {item.link}" if item.link else "")
-        for item in items[:40]
+        for item in items[:50]
     )
     return f"""Current time: {timestamp_str} (IST).
-You are curating **Geodemia Jobs**, a Telegram channel for Indian Government & Private job seekers.
+You are curating **Geodemia Jobs**, an All-India job & recruitment Telegram group covering EVERY Government and Private field.
 
-Review the latest job feed entries below and extract up to 10 genuine **job recruitment / hiring notifications** (include both Govt: SSC, UPSC, Banking, Railway, Defence, State PSC AND Private/Tech/Fresher hiring).
-Skip unrelated news or generic opinion blogs.
-Use ONLY facts present in the feed item (do NOT invent fake salary numbers, dates, or links; if a detail is missing, omit it or say "See official link").
+Review the latest feed entries below and extract up to 12 genuine **All-India job/recruitment openings** balanced across BOTH **Govt** and **Private** sectors and across multiple sub-categories:
+- **Govt sub-categories:** SSC, UPSC, Banking & Insurance, Railway (RRB), Defence & Police, PSU & Engineering, Teaching, State PSC, Medical & Healthcare.
+- **Private sub-categories:** IT & Software, Engineering & Core, Finance & Management, Sales & Marketing, Healthcare & Pharma, Freshers & Internships.
+
+Link & accuracy rules:
+- If the hiring organization is a well-known official body or company whose official careers/recruitment portal URL you know with 100% certainty (e.g. `https://ssc.gov.in`, `https://upsc.gov.in`, `https://ibps.in`, `https://sbi.co.in/web/careers`, `https://www.isro.gov.in/Careers.html`, `https://drdo.gov.in`), use that **official portal URL** in `apply_link`.
+- Otherwise, use the exact `Link` URL from the feed item above. NEVER invent or guess a URL.
+- Use ONLY facts from the feed item (never invent fake salaries, vacancy counts, or dates).
 
 Feed Entries:
 {feed_text}
@@ -43,10 +49,11 @@ Feed Entries:
 Return ONLY a valid JSON array (return [] if no genuine job openings):
 Each object must have:
 - "category": "Govt" or "Private"
+- "subcategory": specific field (e.g. "Banking", "SSC", "Railway", "Defence", "PSU", "State PSC", "IT & Software", "Engineering", "Finance", "Freshers")
 - "title": concise role / recruitment title (max 110 chars)
 - "organization": hiring department or company name (max 80 chars)
-- "details": array of 2 to 3 concise bullet points (eligibility, vacancies, last date, or location if mentioned)
-- "apply_link": exact Link URL from the feed item above (or "" if none)
+- "details": array of 2 to 3 concise bullet points (qualification/eligibility, vacancies, last date, or location if mentioned)
+- "apply_link": official portal URL or exact feed Link URL
 """
 
 
@@ -55,7 +62,7 @@ def generate_jobs_digest(
     items: list[NewsItem],
     now_ist: datetime | None = None,
 ) -> list[JobPosting]:
-    """Extract and structure Govt & Private job postings from RSS items."""
+    """Extract and structure category-wise Govt & Private job postings."""
     if not items:
         return []
 
@@ -76,9 +83,12 @@ def generate_jobs_digest(
             for d in (entry.get("details") or [])
             if str(d).strip()
         ][:3]
+        cat = str(entry.get("category", "Govt")).strip() or "Govt"
+        subcat = str(entry.get("subcategory", "General")).strip() or "General"
         postings.append(
             JobPosting(
-                category=str(entry.get("category", "Govt")).strip() or "Govt",
+                category=cat,
+                subcategory=subcat,
                 title=title,
                 organization=str(entry.get("organization", "")).strip(),
                 details=details,
@@ -88,33 +98,55 @@ def generate_jobs_digest(
     return postings
 
 
+def _format_job_block(idx: int, job: JobPosting) -> str:
+    icon = "🏛️" if job.category.lower().startswith("gov") else "💻"
+    lines = [
+        f"<b>{idx}. {icon} [{html.escape(job.category)} • {html.escape(job.subcategory)}] "
+        f"{html.escape(job.title)}</b>"
+    ]
+    if job.organization:
+        lines.append(f"🏢 <b>Org:</b> {html.escape(job.organization)}")
+    for detail in job.details:
+        lines.append(f"• {html.escape(detail)}")
+    if job.apply_link:
+        lines.append(f"🔗 <a href=\"{html.escape(job.apply_link)}\">Official Portal / Apply</a>")
+    return "\n".join(lines)
+
+
 def format_jobs_messages(
     postings: list[JobPosting],
     now_ist: datetime | None = None,
     max_chars: int = 3800,
 ) -> list[str]:
-    """Format JobPostings into one or more Telegram HTML messages within 4096 chars."""
+    """Format JobPostings grouped by Govt and Private into Telegram HTML messages."""
     if not postings:
         return []
 
     ts = (now_ist or datetime.now(IST)).strftime("%d %b %Y • %I:%M %p IST")
-    header = f"<b>💼 Geodemia Jobs — Latest Openings</b>\n<i>{html.escape(ts)}</i>\n\n"
+    header = f"<b>💼 Geodemia Jobs — All-India Govt &amp; Private Openings</b>\n<i>{html.escape(ts)}</i>\n\n"
     footer = (
-        "📢 <b>Channel:</b> https://t.me/geodemia2024\n"
-        "📝 <b>Mock Tests:</b> https://exams.geodemia.com | 📖 <b>Books:</b> https://books.geodemia.com"
+        "📝 <b>Govt Exam Prep &amp; Mock Tests:</b> https://exams.geodemia.com\n"
+        "📖 <b>Books:</b> https://books.geodemia.com | 📢 <b>Channel:</b> https://t.me/geodemia2024"
     )
 
+    govt_jobs = [j for j in postings if j.category.lower().startswith("gov")]
+    private_jobs = [j for j in postings if not j.category.lower().startswith("gov")]
+
     blocks: list[str] = []
-    for idx, job in enumerate(postings, start=1):
-        icon = "🏛️" if job.category.lower().startswith("gov") else "💻"
-        lines = [f"<b>{idx}. {icon} [{html.escape(job.category)}] {html.escape(job.title)}</b>"]
-        if job.organization:
-            lines.append(f"🏢 <b>Org:</b> {html.escape(job.organization)}")
-        for detail in job.details:
-            lines.append(f"• {html.escape(detail)}")
-        if job.apply_link:
-            lines.append(f"🔗 <a href=\"{html.escape(job.apply_link)}\">View / Apply</a>")
-        blocks.append("\n".join(lines))
+    counter = 1
+    if govt_jobs:
+        blocks.append(
+            "<b>━━━ 🏛️ GOVERNMENT JOBS (Prep: https://exams.geodemia.com) ━━━</b>"
+        )
+        for job in govt_jobs:
+            blocks.append(_format_job_block(counter, job))
+            counter += 1
+
+    if private_jobs:
+        blocks.append("<b>━━━ 💻 PRIVATE &amp; CORPORATE JOBS ━━━</b>")
+        for job in private_jobs:
+            blocks.append(_format_job_block(counter, job))
+            counter += 1
 
     messages: list[str] = []
     current = header

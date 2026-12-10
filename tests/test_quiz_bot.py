@@ -370,6 +370,7 @@ def test_generate_and_format_jobs_digest():
     jobs_json = [
         {
             "category": "Govt",
+            "subcategory": "SSC",
             "title": "SSC CGL 2026 Recruitment",
             "organization": "Staff Selection Commission",
             "details": ["Graduate qualification", "Apply online before deadline"],
@@ -377,6 +378,7 @@ def test_generate_and_format_jobs_digest():
         },
         {
             "category": "Private",
+            "subcategory": "IT & Software",
             "title": "Junior Python Developer",
             "organization": "TechCorp India",
             "details": ["0-2 years experience", "Remote / Bengaluru"],
@@ -397,9 +399,12 @@ def test_generate_and_format_jobs_digest():
         )
 
     assert len(postings) == 2
+    assert postings[0].subcategory == "SSC"
     messages = format_jobs_messages(postings)
     assert len(messages) == 1
-    assert "Geodemia Jobs" in messages[0]
+    assert "GOVERNMENT JOBS" in messages[0]
+    assert "PRIVATE &amp; CORPORATE JOBS" in messages[0]
     assert "SSC CGL 2026 Recruitment" in messages[0]
     assert "Junior Python Developer" in messages[0]
+    assert "https://exams.geodemia.com" in messages[0]
     assert "https://t.me/geodemia2024" in messages[0]

@@ -27,6 +27,7 @@ DEFAULT_JOB_FEEDS = [
     "https://news.google.com/rss/search?q=(site:in.linkedin.com/jobs+OR+site:naukri.com+OR+site:in.indeed.com)+(%22GIS%22+OR+%22Geospatial%22+OR+%22Remote+Sensing%22+OR+%22Geographic+Information+System%22)&hl=en-IN&gl=IN&ceid=IN:en",
     "https://news.google.com/rss/search?q=(GIS+Analyst+OR+GIS+Engineer+OR+GIS+Developer+OR+Geospatial+OR+QGIS+OR+ArcGIS)+hiring+India&hl=en-IN&gl=IN&ceid=IN:en",
     "https://news.google.com/rss/search?q=India+jobs+graduate+OR+12th+pass+OR+diploma+OR+research+fellow+recruitment+2026&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=(site:in.linkedin.com/jobs+OR+site:naukri.com+OR+site:in.indeed.com)+(%22BPO%22+OR+%22Customer+Support%22+OR+%22Sales%22+OR+%22Business+Development%22+OR+%22Telecaller%22+OR+%22Back+Office%22)&hl=en-IN&gl=IN&ceid=IN:en",
 ]
 
 

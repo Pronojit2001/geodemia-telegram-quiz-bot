@@ -37,7 +37,7 @@ You are curating **Geodemia Jobs**, an All-India job & recruitment Telegram grou
 
 Review the latest feed entries below and extract ALL genuine **All-India job/recruitment openings** (up to 100 in Govt and up to 100 in Private) balanced across BOTH **Govt** and **Private** sectors and across multiple fields & qualification levels:
 - **Govt sub-categories:** GIS & Geospatial (ISRO/NRSC/Survey/State GIS), SSC, UPSC, Civil Services & State Admin, Banking & Insurance, Railway (RRB), Defence & Police, PSU & Engineering, Science & Atomic Energy (BARC/CSIR/DRDO), Energy & Mining (Coal India/PGCIL), Teaching & Research (CTET/KVS/NET/JRF), State PSC, Medical & Nursing, Judiciary & Law, Agriculture & Forestry, India Post (GDS), Apprenticeships (ITI/NAPS), Accounts & Audit (CAG/SEBI/EPFO), Urban Planning & Environment, Clerical & Stenographer, Sports Quota & Cultural, Library & Archives, Social Work & Rural Development, General Degree (Any Graduate), 10th/12th/ITI/Diploma.
-- **Private sub-categories:** GIS & Geospatial, Subject-Specific (Geography, Environmental Science, Geology, Law, Commerce, Science), IT & Software, Data Science & AI, Cybersecurity & Cloud, Product & UI/UX Design, Engineering & Core (Civil/Mech/Elec), Architecture & Interior, Finance & Accounting, Banking & FinTech, Management & HR, Sales & Marketing, Healthcare & Pharma, EdTech & Teaching, Media & Content, Manufacturing & Supply Chain, Logistics & Aviation, Hospitality & Retail, Legal & Compliance, NGO & Policy Research, Remote / WFH, General Degree / Freshers & Internships.
+- **Private sub-categories:** GIS & Geospatial, Subject-Specific (Geography, Environmental Science, Geology, Law, Commerce, Science), IT & Software, Data Science & AI, Cybersecurity & Cloud, Product & UI/UX Design, Engineering & Core (Civil/Mech/Elec), Architecture & Interior, Finance & Accounting, Banking & FinTech, Management & HR, Sales & Business Development, BPO & Customer Support (Voice/Non-Voice/Telecalling), Back Office & Data Entry, Healthcare & Pharma, EdTech & Teaching, Media & Content, Manufacturing & Supply Chain, Logistics & Aviation, Hospitality & Retail, Legal & Compliance, NGO & Policy Research, Remote / WFH, General Degree / Freshers & Internships.
 
 Link & accuracy rules:
 - If the hiring organization is a well-known official body or company whose official careers/recruitment portal URL you know with 100% certainty (e.g. `https://ssc.gov.in`, `https://upsc.gov.in`, `https://ibps.in`, `https://sbi.co.in/web/careers`, `https://www.isro.gov.in/Careers.html`, `https://drdo.gov.in`), use that **official portal URL** in `apply_link`.
@@ -165,6 +165,10 @@ SUBCATEGORY_HASHTAGS = {
     "finance & accounting": "#Finance_Accounting",
     "management & hr": "#Management_HR",
     "sales & marketing": "#Sales_Marketing",
+    "sales & business development": "#Sales_Marketing",
+    "bpo & customer support": "#BPO_Support",
+    "bpo": "#BPO_Support",
+    "back office & data entry": "#Back_Office",
     "healthcare & pharma": "#Healthcare_Pharma",
     "edtech & teaching": "#EdTech_Teaching",
     "media & content": "#Media_Content",
@@ -213,7 +217,8 @@ def build_jobs_category_index_message() -> str:
         "• 🔐 Cybersecurity &amp; Cloud: #Cyber_Cloud | 🎨 Product &amp; UI/UX: #Product_UIUX\n"
         "• 🏗️ Core Engineering: #Core_Engineering | 📐 Architecture: #Architecture\n"
         "• 📊 Finance &amp; Accounting: #Finance_Accounting | 💳 FinTech: #FinTech_Banking\n"
-        "• 👔 Management &amp; HR: #Management_HR | 📣 Sales &amp; Marketing: #Sales_Marketing\n"
+        "• 👔 Management & HR: #Management_HR | 📣 Sales &amp; BD: #Sales_Marketing\n"
+        "• 🎧 BPO &amp; Customer Support: #BPO_Support | 🗂️ Back Office &amp; Data Entry: #Back_Office\n"
         "• 💊 Healthcare &amp; Pharma: #Healthcare_Pharma | 🎓 EdTech: #EdTech_Teaching\n"
         "• ✍️ Media &amp; Content: #Media_Content | 🏭 Manufacturing: #Manufacturing_SupplyChain\n"
         "• ✈️ Logistics &amp; Aviation: #Logistics_Aviation | 🏨 Hospitality &amp; Retail: #Hospitality_Retail\n"

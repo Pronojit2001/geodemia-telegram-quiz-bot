@@ -2,8 +2,8 @@ name: Daily GK Quiz (8 AM & 6 PM IST, 50+ Questions)
 
 on:
   schedule:
-    # 02:30 UTC = 08:00 AM IST | 12:30 UTC = 06:00 PM IST
-    - cron: "30 2,12 * * *"
+    # 02:33 UTC = 08:03 AM IST | 12:33 UTC = 06:03 PM IST (avoids :30 UTC congestion)
+    - cron: "33 2,12 * * *"
   workflow_dispatch:
 
 jobs:

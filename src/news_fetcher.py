@@ -86,7 +86,7 @@ def fetch_recent_headlines(
     now_ts: float | None = None,
 ) -> list[NewsItem]:
     """Fetch and deduplicate recent headlines across configured RSS feeds."""
-    items: list[NewsItem] = []
+    items_by_feed: list[list[NewsItem]] = []
     seen_titles: set[str] = set()
     current_ts = now_ts if now_ts is not None else time.time()
     max_age_sec = max_age_minutes * 60 if max_age_minutes is not None else None
@@ -103,7 +103,7 @@ def fetch_recent_headlines(
             continue
 
         source_title = getattr(parsed.feed, "title", url)
-        count = 0
+        feed_items: list[NewsItem] = []
         for entry in parsed.entries:
             title = (getattr(entry, "title", "") or "").strip()
             if not title:
@@ -124,7 +124,7 @@ def fetch_recent_headlines(
                 summary = summary[:297].rstrip() + "..."
 
             link = (getattr(entry, "link", "") or "").strip()
-            items.append(
+            feed_items.append(
                 NewsItem(
                     title=title,
                     summary=summary,
@@ -133,8 +133,18 @@ def fetch_recent_headlines(
                     published_ts=pub_ts,
                 )
             )
-            count += 1
-            if count >= max_per_feed:
+            if len(feed_items) >= max_per_feed:
                 break
+
+        if feed_items:
+            items_by_feed.append(feed_items)
+
+    # Interleave across feeds so all topics (World, Sports, Sci-Tech, Economy) are represented
+    items: list[NewsItem] = []
+    max_len = max((len(f) for f in items_by_feed), default=0)
+    for idx in range(max_len):
+        for feed_items in items_by_feed:
+            if idx < len(feed_items):
+                items.append(feed_items[idx])
 
     return items

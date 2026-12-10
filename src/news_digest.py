@@ -25,12 +25,12 @@ class ExamNewsBrief:
 def _build_digest_prompt(headlines: list[NewsItem], timestamp_str: str) -> str:
     headlines_text = "\n".join(
         f"- [{item.source}] {item.title}" + (f" — {item.summary}" if item.summary else "")
-        for item in headlines[:30]
+        for item in headlines[:45]
     )
     return f"""Current time: {timestamp_str} (IST).
 You are curating an hourly **Competitive Exam Preparation** Current Affairs feed (UPSC, SSC, Banking, State PSC, Defence).
 
-Review the latest global & national news headlines below and extract ONLY the items that are genuinely useful for competitive exams, especially across these priority topics:
+Review the latest global & national news headlines below and extract exam-relevant items across ALL available priority topics — do NOT focus on only one category (like Economy alone):
 - Geopolitics & International Relations (Summits, Treaties, Diplomacy)
 - Science & Tech and Innovation (Space, AI, Patents, R&D, Defence Tech)
 - Index & Ranking (Global/National Reports, Surveys, Rankings)
@@ -43,7 +43,7 @@ Skip celebrity gossip, trivial local crimes, or opinion pieces.
 Latest Headlines:
 {headlines_text}
 
-Return ONLY a valid JSON array (up to 8 most important exam-relevant items; return [] if none are exam-relevant):
+Return ONLY a valid JSON array (up to 10 most important exam-relevant items, balanced across different categories; return [] if none are exam-relevant):
 Each object must have:
 - "category": one of "Geopolitics", "Science & Tech", "Innovation", "Index & Ranking", "New Appointment", "Sports", "Economy", "Polity", "Environment", or "Defence"
 - "headline": clear, factual headline (max 120 chars)

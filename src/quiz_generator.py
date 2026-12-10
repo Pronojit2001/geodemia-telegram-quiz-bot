@@ -5,6 +5,7 @@ from datetime import date
 import json
 import logging
 import re
+import time
 import requests
 
 from src.config import Config
@@ -154,6 +155,50 @@ def validate_and_normalize_quizzes(raw_items: list[dict]) -> list[QuizQuestion]:
     return quizzes
 
 
+TRANSIENT_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def _post_with_retry(
+    url: str,
+    payload: dict,
+    headers: dict | None = None,
+    timeout: int = 45,
+    max_attempts: int = 4,
+) -> requests.Response:
+    last_exc: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+            if resp.status_code in TRANSIENT_STATUS_CODES and attempt < max_attempts:
+                delay = 2**attempt
+                logger.warning(
+                    "AI API returned HTTP %d; retrying in %ds (attempt %d/%d)",
+                    resp.status_code,
+                    delay,
+                    attempt,
+                    max_attempts,
+                )
+                time.sleep(delay)
+                continue
+            resp.raise_for_status()
+            return resp
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt < max_attempts:
+                delay = 2**attempt
+                logger.warning(
+                    "AI API request error (%s); retrying in %ds (attempt %d/%d)",
+                    exc,
+                    delay,
+                    attempt,
+                    max_attempts,
+                )
+                time.sleep(delay)
+                continue
+            raise
+    raise RuntimeError(f"AI API request failed after {max_attempts} attempts: {last_exc}")
+
+
 def _call_gemini(
     prompt: str,
     api_key: str,
@@ -161,10 +206,6 @@ def _call_gemini(
     timeout: int = 45,
     temperature: float = 0.4,
 ) -> str:
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-        f":generateContent?key={api_key}"
-    )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
@@ -172,13 +213,30 @@ def _call_gemini(
             "responseMimeType": "application/json",
         },
     }
-    resp = requests.post(url, json=payload, timeout=timeout)
-    resp.raise_for_status()
-    data = resp.json()
-    try:
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except (KeyError, IndexError, TypeError) as exc:
-        raise RuntimeError(f"Unexpected Gemini response format: {data}") from exc
+    models_to_try = [model]
+    if model != "gemini-flash-latest":
+        models_to_try.append("gemini-flash-latest")
+
+    last_exc: Exception | None = None
+    for idx, m in enumerate(models_to_try):
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/{m}"
+            f":generateContent?key={api_key}"
+        )
+        try:
+            resp = _post_with_retry(url, payload=payload, timeout=timeout)
+            data = resp.json()
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except (requests.HTTPError, requests.RequestException) as exc:
+            last_exc = exc
+            if idx < len(models_to_try) - 1:
+                logger.warning("Model %s failed (%s); falling back to %s", m, exc, models_to_try[idx + 1])
+                continue
+            raise
+        except (KeyError, IndexError, TypeError) as exc:
+            raise RuntimeError(f"Unexpected Gemini response format: {data}") from exc
+
+    raise RuntimeError(f"Gemini call failed: {last_exc}")
 
 
 def _call_openai(
@@ -201,8 +259,7 @@ def _call_openai(
             {"role": "user", "content": prompt},
         ],
     }
-    resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
-    resp.raise_for_status()
+    resp = _post_with_retry(url, payload=payload, headers=headers, timeout=timeout)
     data = resp.json()
     try:
         return data["choices"][0]["message"]["content"]

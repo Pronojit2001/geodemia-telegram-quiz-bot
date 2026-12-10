@@ -37,5 +37,5 @@ jobs:
           TELEGRAM_JOBS_CHAT_ID: ${{ secrets.TELEGRAM_JOBS_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MAX_JOBS_AGE_MINUTES: "240"
+          MAX_JOBS_AGE_MINUTES: "1440"
         run: python -m src.main --mode jobs

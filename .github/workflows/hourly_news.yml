@@ -2,8 +2,8 @@ name: Hourly Exam Current Affairs (24/7)
 
 on:
   schedule:
-    # Runs every hour, 24 hours a day
-    - cron: "0 * * * *"
+    # Runs every hour at :30 UTC (:00 IST — top of every hour in India)
+    - cron: "30 * * * *"
   workflow_dispatch:
 
 jobs:

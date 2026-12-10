@@ -25,30 +25,30 @@ class ExamNewsBrief:
 def _build_digest_prompt(headlines: list[NewsItem], timestamp_str: str) -> str:
     headlines_text = "\n".join(
         f"- [{item.source}] {item.title}" + (f" — {item.summary}" if item.summary else "")
-        for item in headlines[:45]
+        for item in headlines[:60]
     )
     return f"""Current time: {timestamp_str} (IST).
-You are curating an hourly **Competitive Exam Preparation** Current Affairs feed (UPSC, SSC, Banking, State PSC, Defence).
+You are curating a comprehensive, detailed **Competitive Exam Preparation** Current Affairs feed (UPSC, SSC, Banking, State PSC, Defence).
 
-Review the latest global & national news headlines below and extract exam-relevant items across ALL available priority topics — do NOT focus on only one category (like Economy alone):
-- Geopolitics & International Relations (Summits, Treaties, Diplomacy)
+Review the latest global & national news headlines below and extract **10 to 15** detailed exam-relevant items balanced across ALL available priority topics — do NOT focus on only one category:
+- Geopolitics & International Relations (Summits, Treaties, Diplomacy, Conflicts)
 - Science & Tech and Innovation (Space, AI, Patents, R&D, Defence Tech)
-- Index & Ranking (Global/National Reports, Surveys, Rankings)
+- Index & Ranking (Global/National Reports, Surveys, Rankings, Scores)
 - New Appointments (Heads of State, Organizations, Committees, CEOs)
 - Sports (Major Tournaments, Records, Championships, Awards)
-- Polity, Economy & Environment
+- Polity, Economy, Banking & Environment
 
 Skip celebrity gossip, trivial local crimes, or opinion pieces.
 
 Latest Headlines:
 {headlines_text}
 
-Return ONLY a valid JSON array (up to 10 most important exam-relevant items, balanced across different categories; return [] if none are exam-relevant):
+Return ONLY a valid JSON array (10 to 15 rich, detailed exam-relevant items balanced across categories; return [] if none are exam-relevant):
 Each object must have:
 - "category": one of "Geopolitics", "Science & Tech", "Innovation", "Index & Ranking", "New Appointment", "Sports", "Economy", "Polity", "Environment", or "Defence"
-- "headline": clear, factual headline (max 120 chars)
-- "exam_facts": array of 2 to 3 concise factual bullet points (names, places, organizations, numbers, or treaties)
-- "exam_relevance": 1 short line on why this is important for exams (max 100 chars)
+- "headline": clear, informative headline (max 140 chars)
+- "exam_facts": array of 3 to 4 detailed factual bullet points (include exact names, countries, organizations, numbers, dates, rankings, and key background context)
+- "exam_relevance": 1–2 lines explaining why this matters for exams and any related static GK link (max 160 chars)
 """
 
 
@@ -74,7 +74,7 @@ def generate_exam_news_digest(
         if not headline:
             continue
         facts_raw = item.get("exam_facts") or []
-        facts = [str(f).strip() for f in facts_raw if str(f).strip()][:3]
+        facts = [str(f).strip() for f in facts_raw if str(f).strip()][:4]
         if not facts:
             continue
         briefs.append(

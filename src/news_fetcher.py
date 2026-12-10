@@ -80,7 +80,7 @@ def _extract_published_ts(entry: object) -> float | None:
 
 def fetch_recent_headlines(
     feed_urls: tuple[str, ...],
-    max_per_feed: int = 8,
+    max_per_feed: int = 10,
     timeout: int = 12,
     max_age_minutes: int | None = None,
     now_ts: float | None = None,
@@ -120,8 +120,8 @@ def fetch_recent_headlines(
             seen_titles.add(normalized)
 
             summary = (getattr(entry, "summary", "") or "").strip()
-            if len(summary) > 300:
-                summary = summary[:297].rstrip() + "..."
+            if len(summary) > 450:
+                summary = summary[:447].rstrip() + "..."
 
             link = (getattr(entry, "link", "") or "").strip()
             feed_items.append(

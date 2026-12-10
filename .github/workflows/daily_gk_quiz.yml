@@ -1,0 +1,35 @@
+name: Daily GK Quiz (8 AM & 6 PM IST, 50+ Questions)
+
+on:
+  schedule:
+    # 02:30 UTC = 08:00 AM IST | 12:30 UTC = 06:00 PM IST
+    - cron: "30 2,12 * * *"
+  workflow_dispatch:
+
+jobs:
+  post-gk-quiz:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run 50-question anonymous GK quiz publisher
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CURRENT_AFFAIRS_COUNT: "0"
+          GK_COUNT: "50"
+          IS_ANONYMOUS: "true"
+          POLL_DELAY_SECONDS: "3.2"
+        run: python -m src.main --mode gk

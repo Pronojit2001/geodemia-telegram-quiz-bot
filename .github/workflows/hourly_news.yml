@@ -1,0 +1,40 @@
+name: Hourly Exam Current Affairs (24/7)
+
+on:
+  schedule:
+    # Runs every hour, 24 hours a day
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  post-hourly-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore seen-news cache
+        uses: actions/cache@v4
+        with:
+          path: data/seen_news.json
+          key: seen-news-${{ github.run_id }}
+          restore-keys: |
+            seen-news-
+
+      - name: Run hourly exam news digest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MAX_NEWS_AGE_MINUTES: "90"
+        run: python -m src.main --mode news
